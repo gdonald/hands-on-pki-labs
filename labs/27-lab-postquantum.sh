@@ -16,7 +16,7 @@ openssl genpkey \
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out ec.key
 
 wc -c pq.key ec.key

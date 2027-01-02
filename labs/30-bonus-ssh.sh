@@ -6,32 +6,34 @@ ssh -V
 mkdir -p sshlab && cd sshlab
 
 
-# Step 1: Generate an Ed25519 key pair
+# Step 1: Generate an EC P-384 key pair
 
-ssh-keygen -t ed25519 -f id_ed25519 -N '' -C "you@laptop"
+ssh-keygen -t ecdsa -b 384 -f id_ecdsa -N '' -C "you@laptop"
 
-ssh-keygen -l -f id_ed25519.pub
+ssh-keygen -l -f id_ecdsa.pub
 
-cat id_ed25519.pub
+cat id_ecdsa.pub
 
-head -1 id_ed25519
+head -1 id_ecdsa
 
-openssl pkey -in id_ed25519 -noout
+openssl pkey -in id_ecdsa -noout
 
-ssh-keygen -e -m PKCS8 -f id_ed25519.pub
+ssh-keygen -e -m PKCS8 -f id_ecdsa.pub > id_ecdsa.pem
+
+openssl pkey -pubin -in id_ecdsa.pem -noout -text | head -1
 
 
 # Step 2: Put the key on a server and prove it works
 
-ssh-keygen -t ed25519 -f host_ed25519 -N '' -C "lab host key"
+ssh-keygen -t ecdsa -b 384 -f host_ecdsa -N '' -C "lab host key"
 
-cp id_ed25519.pub authorized_keys
+cp id_ecdsa.pub authorized_keys
 chmod 600 authorized_keys
 
 cat > sshd_config <<EOF
 Port 2222
 ListenAddress 127.0.0.1
-HostKey $PWD/host_ed25519
+HostKey $PWD/host_ecdsa
 AuthorizedKeysFile $PWD/authorized_keys
 PasswordAuthentication no
 UsePAM no
@@ -45,7 +47,7 @@ EOF
 /usr/sbin/sshd -f "$PWD/sshd_config" -D -e
 
 ssh -v -p 2222 \
-  -i "$PWD/id_ed25519" \
+  -i "$PWD/id_ecdsa" \
   -o IdentitiesOnly=yes \
   -o UserKnownHostsFile="$PWD/known_hosts" \
   "$USER"@127.0.0.1 \
@@ -54,24 +56,24 @@ ssh -v -p 2222 \
 
 # Step 4: Become an SSH certificate authority
 
-ssh-keygen -t ed25519 -f user_ca -N '' -C "lab user CA"
-ssh-keygen -t ed25519 -f host_ca -N '' -C "lab host CA"
+ssh-keygen -t ecdsa -b 384 -f user_ca -N '' -C "lab user CA"
+ssh-keygen -t ecdsa -b 384 -f host_ca -N '' -C "lab host CA"
 
 ssh-keygen -s user_ca \
   -I "you@laptop" \
   -n "$USER" \
   -V +24h \
   -z 1 \
-  id_ed25519.pub
+  id_ecdsa.pub
 
-ssh-keygen -L -f id_ed25519-cert.pub
+ssh-keygen -L -f id_ecdsa-cert.pub
 
 : > authorized_keys
 
 cat > sshd_config <<EOF
 Port 2222
 ListenAddress 127.0.0.1
-HostKey $PWD/host_ed25519
+HostKey $PWD/host_ecdsa
 AuthorizedKeysFile $PWD/authorized_keys
 TrustedUserCAKeys $PWD/user_ca.pub
 PasswordAuthentication no
@@ -84,7 +86,7 @@ EOF
 /usr/sbin/sshd -f "$PWD/sshd_config" -D -e
 
 ssh -p 2222 \
-  -i "$PWD/id_ed25519" \
+  -i "$PWD/id_ecdsa" \
   -o IdentitiesOnly=yes \
   -o UserKnownHostsFile="$PWD/known_hosts" \
   "$USER"@127.0.0.1 \
@@ -98,13 +100,13 @@ ssh-keygen -s host_ca \
   -h \
   -n "localhost,127.0.0.1" \
   -V +52w \
-  host_ed25519.pub
+  host_ecdsa.pub
 
 cat > sshd_config <<EOF
 Port 2222
 ListenAddress 127.0.0.1
-HostKey $PWD/host_ed25519
-HostCertificate $PWD/host_ed25519-cert.pub
+HostKey $PWD/host_ecdsa
+HostCertificate $PWD/host_ecdsa-cert.pub
 AuthorizedKeysFile $PWD/authorized_keys
 TrustedUserCAKeys $PWD/user_ca.pub
 PasswordAuthentication no
@@ -120,7 +122,7 @@ printf '@cert-authority [localhost]:2222 %s\n' \
 cat known_hosts
 
 ssh -v -p 2222 \
-  -i "$PWD/id_ed25519" \
+  -i "$PWD/id_ecdsa" \
   -o IdentitiesOnly=yes \
   -o UserKnownHostsFile="$PWD/known_hosts" \
   -o StrictHostKeyChecking=yes \
@@ -140,10 +142,10 @@ ssh-keygen -s user_ca \
   -n "$USER" \
   -V -2h:-1h \
   -z 2 \
-  id_ed25519.pub
+  id_ecdsa.pub
 
 ssh -p 2222 \
-  -i "$PWD/id_ed25519" \
+  -i "$PWD/id_ecdsa" \
   -o IdentitiesOnly=yes \
   -o UserKnownHostsFile="$PWD/known_hosts" \
   "$USER"@localhost \
@@ -154,19 +156,19 @@ ssh-keygen -s user_ca \
   -n "$USER" \
   -V +24h \
   -z 1 \
-  id_ed25519.pub
+  id_ecdsa.pub
 
-ssh-keygen -k -f revoked.krl -s user_ca id_ed25519-cert.pub
+ssh-keygen -k -f revoked.krl -s user_ca id_ecdsa-cert.pub
 
 ssh-keygen -Q -l -f revoked.krl
 
-ssh-keygen -Q -f revoked.krl id_ed25519-cert.pub
+ssh-keygen -Q -f revoked.krl id_ecdsa-cert.pub
 
 cat > sshd_config <<EOF
 Port 2222
 ListenAddress 127.0.0.1
-HostKey $PWD/host_ed25519
-HostCertificate $PWD/host_ed25519-cert.pub
+HostKey $PWD/host_ecdsa
+HostCertificate $PWD/host_ecdsa-cert.pub
 AuthorizedKeysFile $PWD/authorized_keys
 TrustedUserCAKeys $PWD/user_ca.pub
 RevokedKeys $PWD/revoked.krl
@@ -178,7 +180,7 @@ LogLevel VERBOSE
 EOF
 
 ssh -p 2222 \
-  -i "$PWD/id_ed25519" \
+  -i "$PWD/id_ecdsa" \
   -o IdentitiesOnly=yes \
   -o UserKnownHostsFile="$PWD/known_hosts" \
   "$USER"@localhost \
@@ -189,11 +191,11 @@ ssh -p 2222 \
 
 echo "maintenance window moves to 02:00" > notice.txt
 
-ssh-keygen -Y sign -f id_ed25519 -n file notice.txt
+ssh-keygen -Y sign -f id_ecdsa -n file notice.txt
 
 cat notice.txt.sig
 
-printf '%s %s\n' "you@laptop" "$(cat id_ed25519.pub)" > allowed_signers
+printf '%s %s\n' "you@laptop" "$(cat id_ecdsa.pub)" > allowed_signers
 
 ssh-keygen -Y verify \
   -f allowed_signers \

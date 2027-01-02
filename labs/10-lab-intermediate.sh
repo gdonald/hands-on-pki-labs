@@ -8,17 +8,19 @@ ls ca.crt ca.key srv.csr
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out int.key
 
 openssl req \
   -new \
+  -sha384 \
   -key int.key \
   -subj "/CN=Lab Intermediate CA" \
   -out int.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in int.csr \
   -CA ca.crt \
   -CAkey ca.key \
@@ -41,6 +43,7 @@ openssl x509 \
 
 openssl x509 \
   -req \
+  -sha384 \
   -in srv.csr \
   -CA int.crt \
   -CAkey int.key \

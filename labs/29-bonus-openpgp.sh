@@ -16,7 +16,14 @@ chmod 700 alice bob
 gpg --homedir alice \
   --batch --pinentry-mode loopback --passphrase '' \
   --quick-generate-key 'Alice Example <alice@example.test>' \
-    default default 1y
+    nistp384 default 1y
+
+fpr=$(gpg --homedir alice --with-colons --fingerprint alice@example.test \
+  | grep '^fpr:' | head -1 | cut -d: -f10)
+
+gpg --homedir alice \
+  --batch --pinentry-mode loopback --passphrase '' \
+  --quick-add-key "$fpr" nistp384 encr 1y
 
 gpg --homedir alice --list-keys
 
@@ -62,7 +69,7 @@ echo "ship it" > release.txt
 gpg --homedir bob \
   --batch --pinentry-mode loopback --passphrase '' \
   --quick-generate-key 'Bob Example <bob@example.test>' \
-    default default 1y
+    nistp384 default 1y
 
 gpg --homedir alice --fingerprint alice@example.test
 

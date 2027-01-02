@@ -8,12 +8,13 @@ ls a.key
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out pl-root.key
 
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key pl-root.key \
   -days 3650 \
   -subj "/CN=Depth Root CA" \
@@ -31,17 +32,19 @@ openssl x509 \
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out pl-a.key
 
 openssl req \
   -new \
+  -sha384 \
   -key pl-a.key \
   -subj "/CN=Depth CA A" \
   -out pl-a.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in pl-a.csr \
   -CA pl-root.crt \
   -CAkey pl-root.key \
@@ -57,17 +60,19 @@ openssl x509 \
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out pl-b.key
 
 openssl req \
   -new \
+  -sha384 \
   -key pl-b.key \
   -subj "/CN=Depth CA B" \
   -out pl-b.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in pl-b.csr \
   -CA pl-a.crt \
   -CAkey pl-a.key \
@@ -88,12 +93,14 @@ done
 
 openssl req \
   -new \
+  -sha384 \
   -key a.key \
   -subj "/CN=deep.local" \
   -out pl-srv.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in pl-srv.csr \
   -CA pl-b.crt \
   -CAkey pl-b.key \
@@ -117,17 +124,19 @@ openssl verify \
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out pl-c.key
 
 openssl req \
   -new \
+  -sha384 \
   -key pl-c.key \
   -subj "/CN=Depth CA C" \
   -out pl-c.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in pl-c.csr \
   -CA pl-b.crt \
   -CAkey pl-b.key \
@@ -143,12 +152,14 @@ openssl x509 \
 
 openssl req \
   -new \
+  -sha384 \
   -key a.key \
   -subj "/CN=toodeep.local" \
   -out pl-too-deep.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in pl-too-deep.csr \
   -CA pl-c.crt \
   -CAkey pl-c.key \

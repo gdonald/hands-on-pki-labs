@@ -10,6 +10,7 @@ ls a.key ca.crt int.crt renew.key srv2.crt
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key a.key \
   -subj "/CN=expired.local" \
   -not_before 20200101000000Z \
@@ -20,6 +21,7 @@ openssl req \
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key a.key \
   -days 365 \
   -subj "/CN=wanted.local" \

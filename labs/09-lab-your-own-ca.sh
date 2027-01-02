@@ -8,7 +8,7 @@ ls a.key
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out ca.key
 
 
@@ -17,6 +17,7 @@ openssl genpkey \
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key ca.key \
   -days 3650 \
   -subj "/CN=Lab Root CA" \
@@ -40,6 +41,7 @@ openssl x509 \
 
 openssl req \
   -new \
+  -sha384 \
   -key a.key \
   -subj "/CN=service.local" \
   -out srv.csr
@@ -54,6 +56,7 @@ openssl req \
 
 openssl x509 \
   -req \
+  -sha384 \
   -in srv.csr \
   -CA ca.crt \
   -CAkey ca.key \

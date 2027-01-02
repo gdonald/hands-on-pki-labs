@@ -82,6 +82,7 @@ nmap \
 #   ssl_protocols TLSv1.2 TLSv1.3;
 #   ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:...;
 #   ssl_prefer_server_ciphers off;
+#   ssl_ecdh_curve X25519MLKEM768/P-384/X25519:P-256;
 #   add_header Strict-Transport-Security "max-age=63072000" always;
 
 

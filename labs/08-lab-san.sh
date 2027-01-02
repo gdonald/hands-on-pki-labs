@@ -9,6 +9,7 @@ ls a.key
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key a.key \
   -days 365 \
   -subj "/CN=only-cn.local" \
@@ -20,6 +21,7 @@ openssl req \
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key a.key \
   -days 365 \
   -subj "/CN=whatever" \

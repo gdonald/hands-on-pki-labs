@@ -8,17 +8,19 @@ ls a.key ca.crt fullchain.pem int.crt int.key
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out client.key
 
 openssl req \
   -new \
+  -sha384 \
   -key client.key \
   -subj "/CN=client-app" \
   -out client.csr
 
 openssl x509 \
   -req \
+  -sha384 \
   -in client.csr \
   -CA int.crt \
   -CAkey int.key \

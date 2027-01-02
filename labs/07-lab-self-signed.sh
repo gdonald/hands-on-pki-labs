@@ -10,6 +10,7 @@ ls a.key
 openssl req \
   -x509 \
   -new \
+  -sha384 \
   -key a.key \
   -days 30 \
   -subj "/CN=lab.local" \

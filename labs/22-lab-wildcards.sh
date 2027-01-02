@@ -8,11 +8,12 @@ ls ca.crt ca.key
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out wild.key
 
 openssl req \
   -new \
+  -sha384 \
   -key wild.key \
   -subj "/CN=*.lab.local" \
   -out wild.csr
@@ -22,6 +23,7 @@ openssl req \
 
 openssl x509 \
   -req \
+  -sha384 \
   -in wild.csr \
   -CA ca.crt \
   -CAkey ca.key \

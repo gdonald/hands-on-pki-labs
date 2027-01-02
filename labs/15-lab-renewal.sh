@@ -31,7 +31,7 @@ openssl x509 \
 
 openssl genpkey \
   -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-256 \
+  -pkeyopt ec_paramgen_curve:P-384 \
   -out renew.key
 
 
@@ -39,6 +39,7 @@ openssl genpkey \
 
 openssl req \
   -new \
+  -sha384 \
   -key renew.key \
   -out renew.csr \
   -subj "$(openssl x509 -in srv2.crt -noout -subject \
@@ -56,6 +57,7 @@ openssl req \
 
 openssl x509 \
   -req \
+  -sha384 \
   -in renew.csr \
   -CA int.crt \
   -CAkey int.key \
